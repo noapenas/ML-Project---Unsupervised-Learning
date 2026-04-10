@@ -20,16 +20,41 @@ print(food_data.head())
 # Correlation Heatmap
 corr_matrix = food_data.select_dtypes(include='number').corr()
 
-plt.figure(figsize=(30, 15)) 
+n = len(corr_matrix.columns)
+fig_size = max(20, n * 0.6)  # escala automática com o nº de variáveis
+
+plt.figure(figsize=(20, 20))  # aumenta bastante
 
 sns.heatmap(corr_matrix, 
             annot=True, 
             fmt=".2f", 
             cmap='coolwarm',
-            annot_kws={"size": 8}) 
+            annot_kws={"size": 6},  # letra pequena
+            square=True,
+            linewidths=0.5)
 
-plt.xticks(rotation=45, ha='right') 
+plt.xticks(rotation=45, ha='right', fontsize=8)
+plt.yticks(rotation=0, fontsize=8)
+plt.tight_layout()
 plt.show()
+plt.savefig('heatmap.png', dpi=150, bbox_inches='tight')
+
+
+# Feature engineering
+# Based on the heatmap, we identified groups of highly correlated variables
+# and combined them into meaningful scores
+
+# Fat group (Fat, Saturated Fats, Monounsaturated Fats, Polyunsaturated Fats ~0.7-0.96)
+food_data['fat_score'] = food_data[['Fat', 'Saturated Fats', 'Monounsaturated Fats', 'Polyunsaturated Fats']].sum(axis=1)
+
+# B Vitamins group (B1, B2, B3, B5, B6 correlated ~0.5-0.83)
+food_data['vitamin_b_score'] = food_data[['Vitamin B1', 'Vitamin B2', 'Vitamin B3', 'Vitamin B5', 'Vitamin B6', 'Vitamin B11', 'Vitamin B12']].sum(axis=1)
+
+# Minerals group (Phosphorus, Potassium, Magnesium correlated ~0.6-0.88)
+food_data['mineral_score'] = food_data[['Phosphorus', 'Potassium', 'Magnesium']].sum(axis=1)
+
+print(food_data[['fat_score', 'vitamin_b_score', 'mineral_score', 'protein_per_calorie']].head())
+
 
 # Drop high correlated variables - important for choosing centroids
 Corr_threshold = 0.90
@@ -56,6 +81,12 @@ plt.figure(figsize=(25, 10))
 food_data[num_cols].boxplot(rot=45)
 plt.title("Boxplot of numeric columns")
 plt.show()
+
+
+
+
+
+
 
 
 
@@ -87,3 +118,6 @@ km_final = KMeans(n_clusters=CHOSEN_K, random_state=0).fit(food_data_scaled)
 food_data['cluster'] = km_final.labels_
  
 print(food_data['cluster'].value_counts().sort_index()) #  shows how many food items ended up in each cluster, sorted by cluster number (0 → 4)
+
+
+# 1 model is still missing 
