@@ -3,7 +3,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 from sklearn.cluster import KMeans
  
-# Load Preprocessed data
+# Load preprocessed data
 food_data_scaled = pd.read_csv('food_data_scaled.csv').values
 food_data = pd.read_csv('food_data_processed.csv')
  
@@ -18,7 +18,8 @@ plt.xlabel('Number of clusters')
 plt.ylabel('K-means (inertia)')
 plt.show()
  
-# K-Means
+# 2 models 
+# K-Means, clustering method
 # We choose K=5 because that's where the curve stops dropping fast and starts
 # flattening, adding more clusters after that gives diminishing returns.
 CHOSEN_K = 5
@@ -28,5 +29,6 @@ food_data['cluster'] = km_final.labels_
  
 print(food_data['cluster'].value_counts().sort_index()) #  shows how many food items ended up in each cluster, sorted by cluster number (0 → 4)
 
-# ainda falta 1 modelo...
- 
+
+# SOM, dimensionality reduction method
+
