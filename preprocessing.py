@@ -17,25 +17,11 @@ print(food_data.head())
 
 
 
-# Correlation Heatmap
-corr_matrix = food_data.select_dtypes(include='number').corr()
+# Correlation Heatmap seaborn interativo 
+corr = food_data.corr(numeric_only=True)
 
-n = len(corr_matrix.columns)
-fig_size = max(20, n * 0.6)  # escala automática com o nº de variáveis
-
-plt.figure(figsize=(20, 20))  # aumenta bastante
-
-sns.heatmap(corr_matrix, 
-            annot=True, 
-            fmt=".2f", 
-            cmap='coolwarm',
-            annot_kws={"size": 6},  # letra pequena
-            square=True,
-            linewidths=0.5)
-
-plt.xticks(rotation=45, ha='right', fontsize=8)
-plt.yticks(rotation=0, fontsize=8)
-plt.tight_layout()
+plt.figure(figsize=(10, 8))
+sns.heatmap(corr, annot=True, fmt=".2f", cmap="coolwarm")
 plt.show()
 
 
