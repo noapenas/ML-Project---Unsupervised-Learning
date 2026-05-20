@@ -7,7 +7,7 @@ from scipy.stats.mstats import winsorize
 
 
 # Load Dataset
-food_data = pd.read_csv('CSV/food_data_corr.csv')
+food_data = pd.read_csv('CSV/food_data_cor.csv')
 print(food_data.head())
 print(food_data.info())
 print(f'Original shape: {food_data.shape}')
@@ -73,10 +73,11 @@ print(food_data.isnull().sum())   # This dataset has no missing values after cle
 
 invalid_rows = (food_data['Caloric Value'] > 900) | (food_data['Protein'] > 100) | (food_data['Fat'] > 100)
 
-print(f"Removendo {invalid_rows.sum()} linhas com erros de escala/físicos.")
+print(f"Removing {invalid_rows.sum()} rows with scale/physical errors.")
 
-# Keep only the valid rows
+# Keep only valid rows
 food_data = food_data[~invalid_rows]
+
 
 # Define final variables to keep for modelling
 features_to_keep = [
@@ -124,7 +125,7 @@ plt.title('Boxplot ANTES do tratamento de Outliers')
 plt.tight_layout()
 plt.show()
 
-# Apply treatment
+
 # Choose the numeric columns to treat (all that are in num_data_clean)
 cols_to_treat = num_data_clean.columns
 
@@ -136,23 +137,23 @@ def treat_outliers_winsorize(df, columns, lower_q=0.005, upper_q=0.005):
 
 num_data_clean = treat_outliers_winsorize(num_data_clean, cols_to_treat, lower_q=0.005, upper_q=0.005)
 
-# Boxplot after treatment
+# Visualisation AFTER treatment to see the difference
 plt.figure(figsize=(25, 10))
 num_data_clean.boxplot(rot=45)
-plt.title('Boxplot AFTER Outlier Treatment')
+plt.title('Boxplot AFTER outlier treatment')
 plt.tight_layout()
 plt.show()
 
 
-# Apply scaling
+# Apply Scaling
 scaler = StandardScaler()
 food_data_scaled = scaler.fit_transform(num_data_clean)
 food_data_scaled = pd.DataFrame(food_data_scaled, columns=num_data_clean.columns)
 
 
 # Save for modelling
-food_data.to_csv('food_data_processed.csv', index=False)
-food_data_scaled.to_csv('food_data_scaled.csv', index=False)
+food_data.to_csv('CSV/food_data_processed.csv', index=False)
+food_data_scaled.to_csv('CSV/food_data_scaled.csv', index=False)
 
 
 print('Saved food_data_scaled.csv and food_data_processed.csv')
