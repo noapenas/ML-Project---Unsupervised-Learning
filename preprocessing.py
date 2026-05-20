@@ -7,11 +7,7 @@ from scipy.stats.mstats import winsorize
 
 
 # Load Dataset
-<<<<<<< HEAD
-food_data = pd.read_csv('CSV/food_data_corr.csv')
-=======
 food_data = pd.read_csv('CSV/food_data_cor.csv')
->>>>>>> feature-engineering
 print(food_data.head())
 print(food_data.info())
 print(f'Original shape: {food_data.shape}')
@@ -81,10 +77,6 @@ print(f"Removing {invalid_rows.sum()} rows with scale/physical errors.")
 
 # Keep only valid rows
 food_data = food_data[~invalid_rows]
-<<<<<<< HEAD
-=======
-
->>>>>>> feature-engineering
 
 # Define final variables to keep for modelling
 features_to_keep = [
@@ -132,10 +124,6 @@ plt.title('Boxplot BEFORE outlier treatment')
 plt.tight_layout()
 plt.show()
 
-<<<<<<< HEAD
-=======
-
->>>>>>> feature-engineering
 # Choose the numeric columns to treat (all that are in num_data_clean)
 cols_to_treat = num_data_clean.columns
 
@@ -147,11 +135,7 @@ def treat_outliers_winsorize(df, columns, lower_q=0.005, upper_q=0.005):
 
 num_data_clean = treat_outliers_winsorize(num_data_clean, cols_to_treat, lower_q=0.005, upper_q=0.005)
 
-<<<<<<< HEAD
-# Boxplot AFTER treatment to see the difference
-=======
 # Visualisation AFTER treatment to see the difference
->>>>>>> feature-engineering
 plt.figure(figsize=(25, 10))
 num_data_clean.boxplot(rot=45)
 plt.title('Boxplot AFTER outlier treatment')
