@@ -7,7 +7,7 @@ from scipy.stats.mstats import winsorize
 
 
 # Load Dataset
-food_data = pd.read_csv('food_data_corr.csv')
+food_data = pd.read_csv('CSV/food_data_corr.csv')
 print(food_data.head())
 print(food_data.info())
 print(f'Original shape: {food_data.shape}')
@@ -75,9 +75,8 @@ invalid_rows = (food_data['Caloric Value'] > 900) | (food_data['Protein'] > 100)
 
 print(f"Removendo {invalid_rows.sum()} linhas com erros de escala/físicos.")
 
-# Manter apenas os dados válidos
+# Keep only the valid rows
 food_data = food_data[~invalid_rows]
-# Lembra-te de aplicar o mesmo filtro ao 'food_data_scaled' antes de gerar o X!
 
 # Define final variables to keep for modelling
 features_to_keep = [
@@ -125,8 +124,8 @@ plt.title('Boxplot ANTES do tratamento de Outliers')
 plt.tight_layout()
 plt.show()
 
-# --- APLICAÇÃO DO TRATAMENTO ---
-# Escolhe as colunas numéricas para tratar (todas as que estão no num_data_clean)
+# Apply treatment
+# Choose the numeric columns to treat (all that are in num_data_clean)
 cols_to_treat = num_data_clean.columns
 
 def treat_outliers_winsorize(df, columns, lower_q=0.005, upper_q=0.005):
@@ -137,15 +136,15 @@ def treat_outliers_winsorize(df, columns, lower_q=0.005, upper_q=0.005):
 
 num_data_clean = treat_outliers_winsorize(num_data_clean, cols_to_treat, lower_q=0.005, upper_q=0.005)
 
-# Visualização DEPOIS do tratamento para veres a diferença
+# Boxplot after treatment
 plt.figure(figsize=(25, 10))
 num_data_clean.boxplot(rot=45)
-plt.title('Boxplot DEPOIS do tratamento de Outliers')
+plt.title('Boxplot AFTER Outlier Treatment')
 plt.tight_layout()
 plt.show()
 
 
-# Scaling
+# Apply scaling
 scaler = StandardScaler()
 food_data_scaled = scaler.fit_transform(num_data_clean)
 food_data_scaled = pd.DataFrame(food_data_scaled, columns=num_data_clean.columns)
