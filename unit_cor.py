@@ -18,10 +18,10 @@ food_data_cor = food_data.copy()
 
 # 4. Replace ONLY the target columns with the converted values in g/100g
 # (Dividing by 1,000 converts mg to g)
-food_data_cor[mg_columns] = food_data_corr[mg_columns] / 1000
+food_data_cor[mg_columns] = food_data_cor[mg_columns] / 1000
 
 # (Dividing by 1.000.000 converts µg to g)
-food_data_cor[ug_columns] = food_data_corr[ug_columns] / 1000000
+food_data_cor[ug_columns] = food_data_cor[ug_columns] / 1000000
 
 # 5. Save the new dataset with all columns (original + converted)
 # index=False avoids columns like 'Unnamed 0' from being multiplied in the future
