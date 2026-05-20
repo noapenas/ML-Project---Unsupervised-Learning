@@ -162,9 +162,9 @@ print(f'SOM quantization error: {qe:.4f}')
 
 
 # Save outputs
-food_data.to_csv('food_data_modelled.csv', index=False)
-pca_df.to_csv('food_data_pca_projection.csv', index=False)
-som_df.to_csv('food_data_som_mapping.csv', index=False)
+food_data.to_csv('CSV/food_data_modelled.csv', index=False)
+pca_df.to_csv('CSV/food_data_pca_projection.csv', index=False)
+som_df.to_csv('CSV/food_data_som_mapping.csv', index=False)
 
 
 print('Saved food_data_modelled.csv, food_data_pca_projection.csv and food_data_som_mapping.csv')
