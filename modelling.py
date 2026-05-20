@@ -11,8 +11,8 @@ warnings.filterwarnings("ignore")
 
 
 # Load preprocessed data
-food_data_scaled = pd.read_csv('food_data_scaled.csv')
-food_data = pd.read_csv('food_data_processed.csv')
+food_data_scaled = pd.read_csv('CSV/food_data_scaled.csv')
+food_data = pd.read_csv('CSV/food_data_processed.csv')
 X = food_data_scaled.values
 
 
