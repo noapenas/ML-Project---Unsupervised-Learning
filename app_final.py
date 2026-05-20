@@ -8,7 +8,7 @@ import os
 # --------------------------------------------------
 # CONFIGURATION & CONSTANTS
 # --------------------------------------------------
-st.set_page_config(page_title="Nutritional Food Clusters Explorer", layout="wide", initial_sidebar_state="expanded")
+st.set_page_config(page_title="Nutritional Food Clusters Explorer", page_icon="🥗", layout="wide", initial_sidebar_state="expanded")
 
 CLUSTER_DESCRIPTIONS = {
     "Moderately Dense Mixed Foods": "Foods with moderate calories and moderate nutrient density, mixing several food types without a single dominant pattern.",
@@ -19,11 +19,11 @@ CLUSTER_DESCRIPTIONS = {
 }
 
 CLUSTER_COLORS = {
-    "Moderately Dense Mixed Foods": "#E63946", 
-    "Low Calorie, Low Density Foods": "#F4A261", 
-    "Extreme High-Calorie Dense Foods": "#2A9D8F", 
-    "High Density Concentrated Foods": "#E9C46A", 
-    "Mid-Range Mixed Foods": "#264653"
+    "Moderately Dense Mixed Foods": "#FF99C8", 
+    "Low Calorie, Low Density Foods": "#80EAFF", 
+    "Extreme High-Calorie Dense Foods": "#FFD166", 
+    "High Density Concentrated Foods": "#B588F7", 
+    "Mid-Range Mixed Foods": "#06D6A0"
 }
 
 NUTRITION_COLS = [
@@ -111,22 +111,24 @@ elif df_modelled is None:
 # --------------------------------------------------
 st.sidebar.title("Navigation")
 page = st.sidebar.radio("Go to:", [
-    "1. Overview", 
-    "2. Dataset Explorer", 
-    "3. Cluster Profiles", 
-    "4. PCA Map", 
-    "5. SOM Map", 
-    "6. Insights"
+    "🏠 1. Overview", 
+    "🔍 2. Dataset Explorer", 
+    "📊 3. Cluster Profiles", 
+    "🎯 4. K-Means Algorithm",
+    "🌐 5. PCA Map", 
+    "🗺️ 6. SOM Map", 
+    "💡 7. Insights"
 ])
 
 st.sidebar.markdown("---")
 st.sidebar.markdown("**Project:** Nutritional Clustering")
 st.sidebar.markdown("**Context:** Unsupervised Learning")
+st.sidebar.markdown("**Focus:** K-Means, PCA, SOM")
 
 # --------------------------------------------------
 # SECTION 1: OVERVIEW
 # --------------------------------------------------
-if page == "1. Overview":
+if page == "🏠 1. Overview":
     st.title("Nutritional Food Clusters Explorer 🥗")
     st.markdown("### Exploring Nutritional Similarity Using Unsupervised Learning")
     
@@ -169,7 +171,7 @@ if page == "1. Overview":
 # --------------------------------------------------
 # SECTION 2: DATASET EXPLORER
 # --------------------------------------------------
-elif page == "2. Dataset Explorer":
+elif page == "🔍 2. Dataset Explorer":
     st.title("Dataset Explorer 🔍")
     st.markdown("Use the filters below to explore how foods differ by nutritional profile and which cluster they belong to.")
     
@@ -253,7 +255,7 @@ elif page == "2. Dataset Explorer":
 # --------------------------------------------------
 # SECTION 3: CLUSTER PROFILES
 # --------------------------------------------------
-elif page == "3. Cluster Profiles":
+elif page == "📊 3. Cluster Profiles":
     st.title("Cluster Profiles 📊")
     st.markdown("Dive deep into the characteristics of each nutritional cluster.")
     
@@ -291,12 +293,146 @@ elif page == "3. Cluster Profiles":
         st.warning("Cluster data not available.")
 
 # --------------------------------------------------
-# SECTION 4: PCA MAP
+# SECTION 4: K-MEANS ALGORITHM
 # --------------------------------------------------
-elif page == "4. PCA Map":
+elif page == "🎯 4. K-Means Algorithm":
+    st.title("K-Means Clustering 🎯")
+    st.markdown("### How Foods are Grouped Together")
+    st.markdown("K-Means is the foundational algorithm used in this project to assign each food into a specific group (cluster). It works by finding the 'center' (centroid) of each group in the multi-dimensional nutritional space and grouping foods with the closest center.")
+    
+    with st.expander("💡 How does K-Means work?"):
+        st.markdown("""
+        - **Centroids:** The algorithm starts by placing random 'centers' for the clusters.
+        - **Assignment:** Every food item is assigned to the center it is nutritionally closest to.
+        - **Update:** The center is then re-calculated based on all the foods assigned to it.
+        - **Convergence:** This repeats until the groups stabilize. The final centers represent the 'average' profile of that food group.
+        """)
+        
+    if df_modelled is not None and 'cluster_name' in df_modelled.columns:
+        
+        st.markdown("---")
+        st.markdown("### 1. Choosing the Number of Clusters (Elbow Method)")
+        st.markdown("Before running K-Means, we had to decide how many clusters (groups) to create. We use the **Elbow Method**, which calculates the 'inertia' (how tightly grouped the clusters are) for different numbers of clusters.")
+        
+        df_scaled = data.get('scaled')
+        if df_scaled is not None:
+            @st.cache_data
+            def compute_kmeans_inertia(data_values, max_k=15):
+                from sklearn.cluster import KMeans
+                inertias = []
+                for k in range(2, max_k + 1):
+                    kmeans = KMeans(n_clusters=k, random_state=0, n_init=10).fit(data_values)
+                    inertias.append(kmeans.inertia_)
+                return list(range(2, max_k + 1)), inertias
+            
+            with st.spinner("Calculating cluster inertias..."):
+                k_values, inertias = compute_kmeans_inertia(df_scaled.values)
+                
+            fig_elbow = px.line(x=k_values, y=inertias, markers=True, 
+                                title="Elbow Plot for K-Means",
+                                labels={'x': 'Number of Clusters (k)', 'y': 'Inertia'},
+                                template="plotly_white")
+            
+            # Highlight k=5
+            fig_elbow.add_vline(x=5, line_dash="dash", line_color="red", annotation_text="Chosen k=5")
+            fig_elbow.add_scatter(x=[5], y=[inertias[3]], mode='markers', marker=dict(color='red', size=12), showlegend=False)
+            
+            fig_elbow.update_layout(height=400)
+            st.plotly_chart(fig_elbow, use_container_width=True)
+            
+            st.info("💡 **Why 5 clusters?** Look at the red dashed line. As we increase the number of clusters from 2 to 5, the inertia drops rapidly. After 5, the curve starts to flatten out, forming an 'elbow'. Adding more clusters beyond 5 yields diminishing returns, so **5** gives us the best balance between simplicity and detail.")
+        else:
+            st.warning("Scaled data (`food_data_scaled.csv`) is required to generate the Elbow Plot.")
+
+        st.markdown("---")
+        st.markdown("### 2. The Nutritional Centroids (Radar Chart)")
+        st.markdown("This radar chart shows the 'average shape' (centroid) of each cluster across key macronutrients. Because K-Means calculates distance across all these variables, each cluster ends up with a distinct nutritional fingerprint.")
+        
+        # Radar Chart for Centroids
+        macros = ['Caloric Value', 'Protein', 'Carbohydrates', 'Dietary Fiber', 'fat_score']
+        valid_macros = get_valid_columns(df_modelled, macros)
+        
+        if valid_macros:
+            # Normalize between 0 and 1 across centroids for comparable radar chart
+            centroids = df_modelled.groupby('cluster_name')[valid_macros].mean()
+            centroids_scaled = (centroids - centroids.min()) / (centroids.max() - centroids.min() + 1e-9)
+            
+            fig_radar = go.Figure()
+            for cluster in centroids.index:
+                color = CLUSTER_COLORS.get(cluster, "#ccc")
+                # Close the polygon by appending the first value
+                r_values = centroids_scaled.loc[cluster].values.tolist()
+                r_values.append(r_values[0])
+                theta_values = valid_macros + [valid_macros[0]]
+                
+                # Friendly labels
+                theta_labels = [t.replace('_', ' ').title() for t in theta_values]
+                
+                fig_radar.add_trace(go.Scatterpolar(
+                    r=r_values,
+                    theta=theta_labels,
+                    fill='toself',
+                    name=cluster,
+                    line_color=color,
+                    opacity=0.8
+                ))
+                
+            fig_radar.update_layout(
+                polar=dict(
+                    radialaxis=dict(visible=False, range=[0, 1])
+                ),
+                showlegend=True,
+                template="plotly_white",
+                height=500,
+                legend=dict(orientation="h", yanchor="bottom", y=-0.3, xanchor="center", x=0.5)
+            )
+            st.plotly_chart(fig_radar, use_container_width=True)
+
+        st.markdown("---")
+        st.markdown("### 3. Clustering in 3D Space")
+        st.markdown("While the algorithm uses over 20 variables, we can plot the foods using 3 key macronutrients to see how K-Means physically separates them in space.")
+        
+        # 3D Scatter
+        features_3d = get_valid_columns(df_modelled, ['Caloric Value', 'Protein', 'Carbohydrates'])
+        if len(features_3d) == 3:
+            fig_3d = px.scatter_3d(
+                df_modelled, 
+                x=features_3d[0], 
+                y=features_3d[1], 
+                z=features_3d[2],
+                color='cluster_name',
+                color_discrete_map=CLUSTER_COLORS,
+                hover_name='food',
+                opacity=0.7,
+                height=700
+            )
+            fig_3d.update_traces(marker=dict(size=5, line=dict(width=0)))
+            fig_3d.update_layout(
+                margin=dict(l=0, r=0, b=0, t=0),
+                legend=dict(orientation="h", yanchor="bottom", y=-0.2, xanchor="center", x=0.5)
+            )
+            st.plotly_chart(fig_3d, use_container_width=True)
+        else:
+            st.warning("Not enough variables for 3D scatter plot.")
+    else:
+        st.error("Modelling data missing.")
+
+# --------------------------------------------------
+# SECTION 5: PCA MAP
+# --------------------------------------------------
+elif page == "🌐 5. PCA Map":
     st.title("PCA Map 🌐")
     st.markdown("### 2D Projection of Nutritional Space")
     st.markdown("Foods that appear close together in this plot are nutritionally more similar across all measured variables. Principal Component Analysis (PCA) compresses the data so we can see the hidden structure.")
+    
+    with st.expander("💡 How to read this map?"):
+        st.markdown("""
+        - **Axes (PC1 and PC2):** These are 'Principal Components'. They don't represent a single nutrient (like sugar or fat), but rather a mathematical combination of all nutrients that captures the most variation in the dataset.
+        - **Proximity is Key:** If two foods are close together on this map, it means their overall nutritional profiles are very similar. 
+        - **Clusters in Space:** The colors represent the clusters found by the K-Means algorithm. You can see how these clusters group naturally in the 2D space.
+        - **Outliers:** Foods that are far away from the center or far from others are nutritionally distinct or extreme in some way.
+        - **Hover for Details:** You can hover over any point to see the specific food name, its cluster, and key nutritional values to understand why it was placed there.
+        """)
     
     if df_pca is not None and 'PC1' in df_pca.columns and 'PC2' in df_pca.columns:
         
@@ -358,9 +494,9 @@ elif page == "4. PCA Map":
         st.error("PCA projection data (`food_data_pca_projection.csv`) is missing or invalid.")
 
 # --------------------------------------------------
-# SECTION 5: SOM MAP
+# SECTION 6: SOM MAP
 # --------------------------------------------------
-elif page == "5. SOM Map":
+elif page == "🗺️ 6. SOM Map":
     st.title("Self-Organizing Map (SOM) 🗺️")
     st.markdown("The Self-Organizing Map translates a highly complex, multi-dimensional nutritional dataset into a simple 2D map. Think of it as a **map of nutritional neighborhoods**. Foods placed in the same or neighboring cells share very similar nutritional profiles, while foods placed far apart are fundamentally different.")
     
@@ -465,11 +601,11 @@ elif page == "5. SOM Map":
         st.error("SOM mapping data (`food_data_som_mapping.csv`) is missing or invalid.")
 
 # --------------------------------------------------
-# SECTION 6: INSIGHTS
+# SECTION 7: INSIGHTS
 # --------------------------------------------------
-elif page == "6. Insights":
+elif page == "💡 7. Insights":
     st.title("Key Insights 💡")
-    st.markdown("Automatically generated takeaways based on the cluster profiles.")
+    st.markdown("Explore these automatically generated takeaways to better understand the nutritional landscape.")
     
     if df_modelled is not None and 'cluster_name' in df_modelled.columns:
         
@@ -477,29 +613,46 @@ elif page == "6. Insights":
         numeric_cols = get_valid_columns(df_modelled, NUTRITION_COLS)
         cluster_means = df_modelled.groupby('cluster_name')[numeric_cols].mean()
         
-        # Generate Insights
-        insights = []
+        # Generate Insights with different clusters
+        insights_data = []
         
         if 'Caloric Value' in cluster_means.columns:
-            max_cal_cluster = cluster_means['Caloric Value'].idxmax()
-            insights.append(f"🔥 **{max_cal_cluster}** has the highest average caloric content among all groups.")
+            c = cluster_means['Caloric Value'].idxmax()
+            insights_data.append(("🔥 Highest Energy", c, "has the highest average caloric content among all groups."))
+            
+            c_min = cluster_means['Caloric Value'].idxmin()
+            insights_data.append(("🍃 Lightest Foods", c_min, "has the lowest average calories, representing the lightest foods."))
+            
+        if 'Water' in cluster_means.columns:
+            c = cluster_means['Water'].idxmax()
+            insights_data.append(("💧 Most Hydrating", c, "has the highest water content, making it the most hydrating group."))
             
         if 'Protein' in cluster_means.columns:
-            max_prot_cluster = cluster_means['Protein'].idxmax()
-            insights.append(f"💪 **{max_prot_cluster}** stands out for having the absolute highest average protein content.")
+            c = cluster_means['Protein'].idxmax()
+            insights_data.append(("💪 Protein Powerhouse", c, "stands out for having the absolute highest average protein content."))
             
         if 'Dietary Fiber' in cluster_means.columns:
-            max_fiber_cluster = cluster_means['Dietary Fiber'].idxmax()
-            insights.append(f"🌾 **{max_fiber_cluster}** is the leading source of dietary fiber, separating it clearly from processed or animal-based foods.")
-            
-        if 'Nutrition Density' in cluster_means.columns:
-            max_dense_cluster = cluster_means['Nutrition Density'].idxmax()
-            insights.append(f"⭐ **{max_dense_cluster}** represents the most nutrient-dense profile relative to calories.")
+            c = cluster_means['Dietary Fiber'].idxmax()
+            insights_data.append(("🌾 Fiber Rich", c, "is the leading source of dietary fiber, separating it clearly from processed foods."))
 
         # Display Insights
         st.markdown("### High-Level Summary")
-        for ins in insights:
-            st.markdown(f"- {ins}")
+        
+        # We will render 2 insights per row
+        for i in range(0, len(insights_data), 2):
+            cols = st.columns(2)
+            for j in range(2):
+                if i + j < len(insights_data):
+                    title, cluster, desc = insights_data[i + j]
+                    color = CLUSTER_COLORS.get(cluster, "#ccc")
+                    
+                    with cols[j]:
+                        st.markdown(f"""
+                        <div style="background-color: #ffffff; padding: 20px; border-radius: 12px; border-left: 8px solid {color}; margin-bottom: 15px; box-shadow: 2px 4px 10px rgba(0,0,0,0.05); height: 140px;">
+                            <h4 style="margin-top: 0px; margin-bottom: 10px; color: #333;">{title}</h4>
+                            <p style="margin: 0px; font-size: 15px; color: #555;"><b>{cluster}</b> {desc}</p>
+                        </div>
+                        """, unsafe_allow_html=True)
             
         st.markdown("---")
         st.markdown("### Top Representative Foods by Cluster")
@@ -507,28 +660,26 @@ elif page == "6. Insights":
         
         cluster_list = sorted(df_modelled['cluster_name'].unique())
         
-        # Use columns to make it readable
-        for i in range(0, len(cluster_list), 2):
-            col1, col2 = st.columns(2)
-            
-            # Left column
-            cluster1 = cluster_list[i]
-            foods_c1 = df_modelled[df_modelled['cluster_name'] == cluster1]['food'].head(3).tolist()
-            with col1:
-                st.markdown(f"**{cluster1}**")
-                for f in foods_c1:
-                    st.markdown(f"- {f}")
-            
-            # Right column
-            if i + 1 < len(cluster_list):
-                cluster2 = cluster_list[i + 1]
-                foods_c2 = df_modelled[df_modelled['cluster_name'] == cluster2]['food'].head(3).tolist()
-                with col2:
-                    st.markdown(f"**{cluster2}**")
-                    for f in foods_c2:
-                        st.markdown(f"- {f}")
-            
-            st.markdown("<br>", unsafe_allow_html=True)
+        # Grid of cards for representative foods (3 columns)
+        for i in range(0, len(cluster_list), 3):
+            cols = st.columns(3)
+            for j in range(3):
+                if i + j < len(cluster_list):
+                    cluster = cluster_list[i + j]
+                    foods = df_modelled[df_modelled['cluster_name'] == cluster]['food'].head(3).tolist()
+                    color = CLUSTER_COLORS.get(cluster, "#ccc")
+                    
+                    food_list_html = "".join([f"<li style='margin-bottom: 8px;'>{f}</li>" for f in foods])
+                    
+                    with cols[j]:
+                        st.markdown(f"""
+                        <div style="background-color: #ffffff; padding: 20px; border-radius: 12px; border-top: 6px solid {color}; margin-bottom: 20px; box-shadow: 2px 4px 10px rgba(0,0,0,0.05); height: 180px;">
+                            <h5 style="margin-top: 0px; color: #333; font-size: 16px;">{cluster}</h5>
+                            <ul style="padding-left: 20px; color: #555; font-size: 14px; margin-top: 10px;">
+                                {food_list_html}
+                            </ul>
+                        </div>
+                        """, unsafe_allow_html=True)
             
     else:
         st.error("Modelling data is required to generate insights.")
