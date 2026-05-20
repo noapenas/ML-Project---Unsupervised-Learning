@@ -60,11 +60,11 @@ NUTRITION_COLS = [
 def load_data():
     data = {}
     files = {
-        'processed': 'food_data_processed.csv',
-        'scaled': 'food_data_scaled.csv',
-        'modelled': 'food_data_modelled.csv',
-        'pca': 'food_data_pca_projection.csv',
-        'som': 'food_data_som_mapping.csv'
+        'processed': 'CSV/food_data_processed.csv',
+        'scaled': 'CSV/food_data_scaled.csv',
+        'modelled': 'CSV/food_data_modelled.csv',
+        'pca': 'CSV/food_data_pca_projection.csv',
+        'som': 'CSV/food_data_som_mapping.csv'
     }
     
     for key, filename in files.items():
