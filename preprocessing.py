@@ -73,7 +73,7 @@ print(food_data.isnull().sum())   # This dataset has no missing values after cle
 
 invalid_rows = (food_data['Caloric Value'] > 900) | (food_data['Protein'] > 100) | (food_data['Fat'] > 100)
 
-print(f"Removendo {invalid_rows.sum()} linhas com erros de escala/físicos.")
+print(f"Removing {invalid_rows.sum()} rows with scale/physical errors.")
 
 # Keep only valid rows
 food_data = food_data[~invalid_rows]
