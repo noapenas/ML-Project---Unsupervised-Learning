@@ -30,4 +30,3 @@ food_data_cor.to_csv('CSV/food_data_cor.csv', index=False)
 # Quick visual validation
 print("Original structure:", food_data.shape)
 print("New structure:", food_data_cor.shape)
-
