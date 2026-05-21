@@ -138,6 +138,46 @@ if page == "🏠 1. Overview":
     Rather than manually categorizing foods by their traditional food groups (e.g., "Dairy" or "Meat"), we let the data speak for itself.
     """)
     
+    st.markdown("---")
+    st.markdown("### 📊 About the Dataset")
+    st.markdown("""
+    The data powering this application originates from the **[Food Nutrition Dataset on Kaggle](https://www.kaggle.com/datasets/utsavdey1410/food-nutrition-dataset)**. It provides a highly detailed nutritional breakdown for a wide variety of foods.
+    
+    To ensure consistency for our machine learning models, **all weight-based measurements were standardized to grams per 100 grams (g/100g)** during preprocessing. 
+    
+    Here is a detailed breakdown of the variables and their original units before standardization:
+    
+    **🔥 Energy & Basic Macronutrients**
+    - **Caloric Value:** Measured in kilocalories (kcal)
+    - **Macronutrients:** Protein, Carbohydrates, Dietary Fiber, and Water (originally measured in g/100g)
+    
+    **🔬 Minerals & Additional Components**
+    - **Originally measured in milligrams (mg/100g):** Cholesterol, Sodium, Calcium, Copper, Iron, Magnesium, Manganese, Phosphorus, Potassium, Zinc
+    - **Originally measured in micrograms (µg/100g):** Selenium
+    
+    **💊 Vitamins**
+    - **Originally measured in milligrams (mg/100g):** Vitamin B1, Vitamin B2, Vitamin B3, Vitamin B5, Vitamin B6, Vitamin C, Vitamin E
+    - **Originally measured in micrograms (µg/100g):** Vitamin A, Vitamin B11, Vitamin B12, Vitamin D, Vitamin K
+    
+    By standardizing all these diverse scales (from grams down to micrograms) into a single unified unit (g/100g) and then scaling them, we ensure that K-Means, PCA, and SOM algorithms can find true nutritional similarities without being biased by variables with naturally larger numeric ranges (like Sodium vs. Vitamin B12).
+    """)
+    
+    st.markdown("---")
+    st.markdown("### ⚙️ Data Preprocessing & Cleaning")
+    st.markdown("""
+    Before applying the machine learning algorithms, the raw dataset underwent rigorous preprocessing to ensure data quality and model stability:
+    
+    1. **Data Cleaning & Validation:** 
+       - Removed completely empty (zero-value) rows and duplicated entries.
+       - Removed physically impossible entries (e.g., foods with >900 kcal/100g or >100g of a single macronutrient).
+    2. **Feature Engineering:** 
+       - Combined highly correlated variables into logical scores to reduce noise and dimensionality (e.g., `fat_score`, `vitamin_b_score`, and `mineral_score`).
+    3. **Outlier Treatment:** 
+       - Handled extreme nutritional outliers using **Winsorization** (at the 0.5% and 99.5% percentiles). This capped extreme values without deleting rare but valid foods from the dataset.
+    4. **Feature Scaling:** 
+       - Applied **Standard Scaling (Z-score normalization)**. This centers all variables around a mean of 0 and a standard deviation of 1, which is a critical step before distance-based clustering algorithms like K-Means and SOM.
+    """)
+    
     col1, col2, col3 = st.columns(3)
     num_foods = len(df_modelled) if df_modelled is not None else 0
     valid_nutrients = get_valid_columns(df_modelled, NUTRITION_COLS)
@@ -666,7 +706,7 @@ elif page == "💡 7. Insights":
             for j in range(3):
                 if i + j < len(cluster_list):
                     cluster = cluster_list[i + j]
-                    foods = df_modelled[df_modelled['cluster_name'] == cluster]['food'].head(3).tolist()
+                    foods = df_modelled[df_modelled['cluster_name'] == cluster]['food'].sample(n=3, random_state=42).tolist()
                     color = CLUSTER_COLORS.get(cluster, "#ccc")
                     
                     food_list_html = "".join([f"<li style='margin-bottom: 8px;'>{f}</li>" for f in foods])
