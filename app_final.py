@@ -706,7 +706,7 @@ elif page == "💡 7. Insights":
             for j in range(3):
                 if i + j < len(cluster_list):
                     cluster = cluster_list[i + j]
-                    foods = df_modelled[df_modelled['cluster_name'] == cluster]['food'].head(3).tolist()
+                    foods = df_modelled[df_modelled['cluster_name'] == cluster]['food'].sample(n=3, random_state=42).tolist()
                     color = CLUSTER_COLORS.get(cluster, "#ccc")
                     
                     food_list_html = "".join([f"<li style='margin-bottom: 8px;'>{f}</li>" for f in foods])
