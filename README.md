@@ -2,6 +2,10 @@
 
 **Machine Learning II – NOVA IMS Data Science Degree**
 
+![Python](https://img.shields.io/badge/Python-3.8%2B-blue)
+![Jupyter](https://img.shields.io/badge/Jupyter-Notebook-orange)
+![Streamlit](https://img.shields.io/badge/Streamlit-App-red)
+
 ## 📖 Project Overview
 
 This project applies **unsupervised machine learning techniques** to analyze and cluster food data. By exploring nutritional content, processing levels, and other characteristics, the project aims to identify distinct groups of food items, providing insights into food categories and dietary patterns.
